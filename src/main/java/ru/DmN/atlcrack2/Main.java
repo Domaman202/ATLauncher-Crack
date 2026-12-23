@@ -82,23 +82,39 @@ public class Main {
 
     public static void addAccount(String username) {
         App.settings.lastAccount = username;
-        MicrosoftAccount account;
+        Object account;
         try {
             Field unsafeF = Unsafe.class.getDeclaredField("theUnsafe");
             unsafeF.setAccessible(true);
             Unsafe unsafe = (Unsafe) unsafeF.get(null);
-            account = (MicrosoftAccount) unsafe.allocateInstance(MicrosoftAccount.class);
-            FakeAccount fake = new FakeAccount(username);
-            for (Field f : FakeAccount.class.getFields()) {
-                if (!Modifier.isStatic(f.getModifiers()) && !f.getType().isPrimitive()) {
-                    unsafe.putObjectVolatile(account, unsafe.objectFieldOffset(f), unsafe.getObjectVolatile(fake, unsafe.objectFieldOffset(f)));
+            if (checkJava25OrNow()) {
+                System.out.println("Crack 25 version");
+                account = unsafe.allocateInstance(MicrosoftAccount.class);
+                FakeAccount fake = new FakeAccount(username);
+                for (Field f : FakeAccount.class.getFields()) {
+                    if (!Modifier.isStatic(f.getModifiers()) && !f.getType().isPrimitive()) {
+                        unsafe.putObjectVolatile(account, unsafe.objectFieldOffset(f), unsafe.getObjectVolatile(fake, unsafe.objectFieldOffset(f)));
+                    }
                 }
+                Field mustLogin = FakeAccount.class.getField("mustLogin");
+                unsafe.putBooleanVolatile(account, unsafe.objectFieldOffset(mustLogin), unsafe.getBooleanVolatile(fake, unsafe.objectFieldOffset(mustLogin)));
+            } else {
+                System.out.println("Crack 8 version");
+                account = new FakeAccount(username);
+                unsafe.putInt(account, 8L, unsafe.getInt(unsafe.allocateInstance(MicrosoftAccount.class), 8L));
             }
-            Field mustLogin = FakeAccount.class.getField("mustLogin");
-            unsafe.putBooleanVolatile(account, unsafe.objectFieldOffset(mustLogin), unsafe.getBooleanVolatile(fake, unsafe.objectFieldOffset(mustLogin)));
         } catch (NoSuchFieldException | IllegalAccessException | InstantiationException ex) {
             throw new RuntimeException(ex);
         }
-        AccountManager.addAccount(account);
+        AccountManager.addAccount((MicrosoftAccount) account);
+    }
+
+    private static boolean checkJava25OrNow() {
+        try {
+            Class.forName("java.lang.ScopedValue");
+            return true;
+        } catch (ClassNotFoundException e) {
+            return false;
+        }
     }
 }

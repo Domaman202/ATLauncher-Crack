@@ -16,7 +16,6 @@ public class FakeAccount extends AbstractAccount {
     public XboxLiveAuthResponse xstsAuth;
     public Date accessTokenExpiresAt;
     public boolean mustLogin;
-    public int END_FIELD = 1907;
 
     public FakeAccount(String name) {
         super();

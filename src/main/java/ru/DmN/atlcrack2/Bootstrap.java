@@ -13,7 +13,7 @@ import java.util.Arrays;
 import java.util.List;
 
 public class Bootstrap {
-    public static void main(String[] args) throws IOException, URISyntaxException {
+    public static void main(String[] args) throws IOException, URISyntaxException, InterruptedException {
         Path atlJar = new File("ATLauncher.jar").toPath();
 
         if (!Files.exists(atlJar)) {
@@ -23,8 +23,10 @@ public class Bootstrap {
             URLConnection urlConnection;
 
             if (checkIsRussianIP()) {
-                System.out.println("Обнаружен Российский IP - подключаем вам прокси!");
-                urlConnection = url.openConnection(createProxy());
+//                System.out.println("Обнаружен Российский IP - подключаем вам прокси!");
+//                urlConnection = url.openConnection(createProxy());
+                System.out.println("Обнаружен Российский IP. Просьба использовать VPN, прокси временно недоступен. (");
+                urlConnection = url.openConnection();
             } else {
                 System.out.println("Russian ip not detected - no proxy.");
                 urlConnection = url.openConnection();
